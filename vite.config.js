@@ -9,14 +9,15 @@ export default defineConfig({
       // satellite.js v7 re-exports WASM modules that use top-level await
       // and node:module, breaking Vite's iife bundling. Redirect to our
       // shim that only re-exports the pure-JS SGP4 code.
-      'satellite.js': path.resolve(__dirname, 'src/lib/satellite-shim.js'),
+      'satellite.js': path.resolve(import.meta.dirname, 'src/lib/satellite-shim.js'),
     },
   },
   build: {
     // maplibre-gl's WebGL engine is an irreducible ~1 MB; it's already isolated
     // into vendor-maplibre and loaded only where the map renders, so raise the
-    // warning limit to silence the noise while still flagging a real regression.
-    chunkSizeWarningLimit: 1100,
+    // warning limit to silence the noise while still flagging a real regression
+    // (maplibre-gl 6.20 minifies to ~1117 kB).
+    chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
         // Vite 8 bundles with Rolldown, whose manualChunks only accepts the
