@@ -12,7 +12,8 @@ export function FreshBadge({ lastUpdated, interval }) {
 
   if (!lastUpdated) return <span style={{ fontSize: 9, color: B.textDim }}>loading</span>;
 
-  const age = now - lastUpdated.getTime();
+  // `now` only ticks every 10 s, so a fresh update can be newer than it
+  const age = Math.max(0, now - lastUpdated.getTime());
   const secs = Math.floor(age / 1000);
   const label = secs < 60 ? `${secs}s ago` : `${Math.floor(secs / 60)}m ago`;
 

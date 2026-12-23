@@ -4,7 +4,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-SuZ2M7/jJz3OZ0cmH+E10piwhZGnrWPkhr0LA28mlpk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://services.swpc.noaa.gov https://api.weather.gc.ca https://api.open-meteo.com https://api.bigdatacloud.net https://nominatim.openstreetmap.org https://*.tile.openstreetmap.org https://demotiles.maplibre.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-SuZ2M7/jJz3OZ0cmH+E10piwhZGnrWPkhr0LA28mlpk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://services.swpc.noaa.gov https://api.weather.gc.ca https://api.open-meteo.com https://air-quality-api.open-meteo.com https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://api.bigdatacloud.net https://nominatim.openstreetmap.org https://*.tile.openstreetmap.org https://demotiles.maplibre.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   Cache-Control: no-cache, must-revalidate
 
 # The catch-all above covers every SPA deep route (Pages serves index.html

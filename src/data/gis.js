@@ -16,11 +16,11 @@ export const CRS_CHEAT = [
   { epsg: "3978", name: "NAD83 / Canada Atlas LCC", use: "National-scale mapping", type: "proj" },
   { epsg: "3979", name: "NAD83(CSRS) / Canada Atlas LCC", use: "National-scale (CSRS)", type: "proj" },
   { epsg: "2955", name: "NAD83(CSRS) / UTM 11N", use: "Alberta, eastern BC", type: "proj" },
-  { epsg: "2956", name: "NAD83(CSRS) / UTM 13N", use: "Saskatchewan, Manitoba", type: "proj" },
+  { epsg: "2957", name: "NAD83(CSRS) / UTM 13N", use: "Saskatchewan, Manitoba", type: "proj" },
   { epsg: "2958", name: "NAD83(CSRS) / UTM 17N", use: "Ontario (southern)", type: "proj" },
   { epsg: "2960", name: "NAD83(CSRS) / UTM 19N", use: "Quebec, New Brunswick", type: "proj" },
   { epsg: "2953", name: "NAD83(CSRS) / NB Stereo", use: "New Brunswick provincial", type: "proj" },
-  { epsg: "2952", name: "NAD83(CSRS) / PEI Stereo", use: "Prince Edward Island", type: "proj" },
+  { epsg: "2954", name: "NAD83(CSRS) / PEI Stereo", use: "Prince Edward Island", type: "proj" },
   { epsg: "32610", name: "WGS84 / UTM 10N", use: "BC coast, Vancouver", type: "proj" },
 ];
 

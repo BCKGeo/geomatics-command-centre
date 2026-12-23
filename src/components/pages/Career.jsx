@@ -137,7 +137,7 @@ export function Career() {
       <div id="news" style={{ ...cardStyle, scrollMarginTop: 80 }}>
         <SectionHead B={B} icon={"\uD83D\uDCF0"} title="News Wire" />
         <div style={{ ...sub, marginBottom: 10 }}>
-          Transport Canada, NRCan, BC Water, Land and Resource Stewardship, LTSA, ACLS, ASTTBC and GoGeomatics. Newest first.
+          Transport Canada, NRCan, BC Water, Land and Natural Resource Operations, LTSA, ACLS, ASTTBC and GoGeomatics. Newest first.
         </div>
         <NewsWire />
       </div>

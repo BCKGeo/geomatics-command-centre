@@ -28,8 +28,8 @@ const UTM_ZONES = [
   { zone: 14, cm: "-99\u00b0", provinces: "MB, NU" },
   { zone: 15, cm: "-93\u00b0", provinces: "MB (east), ON (west), NU" },
   { zone: 16, cm: "-87\u00b0", provinces: "ON (Thunder Bay)" },
-  { zone: 17, cm: "-81\u00b0", provinces: "ON (south, Toronto, Ottawa)" },
-  { zone: 18, cm: "-75\u00b0", provinces: "ON (east), QC (west, Montreal)" },
+  { zone: 17, cm: "-81\u00b0", provinces: "ON (south, Toronto)" },
+  { zone: 18, cm: "-75\u00b0", provinces: "ON (east, Ottawa), QC (west, Montreal)" },
   { zone: 19, cm: "-69\u00b0", provinces: "QC (east, Quebec City), NB" },
   { zone: 20, cm: "-63\u00b0", provinces: "NB, NS, PE" },
   { zone: 21, cm: "-57\u00b0", provinces: "NS (east), NL (Labrador)" },
@@ -136,7 +136,7 @@ export function SpatialOps() {
         <div style={cardStyle}>
           <h3 style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 700, color: B.text }}>Canadian UTM Zones</h3>
           <div style={{ fontSize: 10, color: B.textDim, marginBottom: 10 }}>
-            NAD83(CSRS) EPSG codes: 269XX (NAD83) or 326XX (WGS84), where XX = zone number.
+            EPSG codes: 269XX (original NAD83) or 326XX (WGS84), where XX = zone number. NAD83(CSRS) codes do not follow this pattern: look them up on EPSG.io.
           </div>
           <div style={{ display: "grid", gap: 2 }}>
             <div style={{ display: "grid", gridTemplateColumns: "50px 60px 1fr", gap: 8, padding: "4px 10px", fontSize: 10, fontWeight: 700, color: B.textDim }}>

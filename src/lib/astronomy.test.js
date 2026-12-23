@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calcSun, sunEvents, getMoon, xrayClass } from './astronomy.js';
+import { calcSun, sunEvents, getMoon, degMin, xrayClass } from './astronomy.js';
 
 // ── Sun position ──
 // Anchored on solstice/equinox geometry: at 12:00 UTC on lon 0 the sun is
@@ -54,6 +54,15 @@ describe('getMoon', () => {
     const r = getMoon(new Date(2024, 3, 8));
     expect(r.illum).toBeLessThanOrEqual(3);
     expect(r.name).toBe('New Moon');
+  });
+});
+
+// ── Degrees and minutes ──
+describe('degMin', () => {
+  it('carries a rounded 60 minutes into the degree', () => {
+    expect(degMin(-9.995)).toEqual({ d: 10, m: 0 });
+    expect(degMin(9.27)).toEqual({ d: 9, m: 16 });
+    expect(degMin(0)).toEqual({ d: 0, m: 0 });
   });
 });
 

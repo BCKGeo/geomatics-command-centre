@@ -13,7 +13,8 @@ import { FreshBadge } from "../ui/FreshBadge.jsx";
 import { ForecastRow } from "../ui/ForecastRow.jsx";
 import { Skyplot, SkyplotFallback } from "../ui/Skyplot.jsx";
 import { FieldSafety } from "../ui/FieldSafety.jsx";
-import { calcSun, getMoon, calcMagDec, xrayClass } from "../../lib/astronomy.js";
+import { calcSun, getMoon, calcMagDec, degMin, xrayClass } from "../../lib/astronomy.js";
+import { parseKpRows, scaleLevel, scaleLabel, gnssConditions } from "../../lib/spaceWeather.js";
 import { WMO, DEFAULT_TZ } from "../../data/constants.js";
 
 // LocationMap pulls in react-map-gl + maplibre-gl (~280 KB gzip). lazy() only
@@ -99,15 +100,15 @@ export function CommandCentre() {
   const { data: aq, lastUpdated: aqUpdated } = useAirQuality(lat, lon, userTz);
   const { satellites: sat, tleLastUpdated: satUpdated, tleAvailable: satProxy } = useSatellites(lat, lon);
   // ── Extract Data ──
-  const kp = sw?.kp?.slice(-9) || [], sc = sw?.scales || {}, gS = sc["0"]?.G?.Scale || "0", sS = sc["0"]?.S?.Scale || "0", rS = sc["0"]?.R?.Scale || "0";
+  const kp = parseKpRows(sw?.kp).slice(-8), scNow = sw?.scales?.["0"]; // eight 3-hour periods = 24 h
   // NOAA summary endpoints return arrays: [{proton_speed,time_tag}], [{bt,bz_gsm,time_tag}], [{flux,time_tag}]
   const swWind = Array.isArray(sw?.wind) ? sw.wind[0] : sw?.wind;
   const swMag = Array.isArray(sw?.mag) ? sw.mag[0] : sw?.mag;
   const swFlux = Array.isArray(sw?.flux) ? sw.flux[0] : sw?.flux;
-  const windSpeed = swWind?.WindSpeed || swWind?.proton_speed || "--";
-  const magBt = swMag?.Bt || swMag?.bt || "--";
-  const magBz = swMag?.Bz || swMag?.bz_gsm || "--";
-  const fluxVal = swFlux?.Flux || swFlux?.flux || "--";
+  const windSpeed = swWind?.WindSpeed ?? swWind?.proton_speed ?? "--";
+  const magBt = swMag?.Bt ?? swMag?.bt ?? "--";
+  const magBz = swMag?.Bz ?? swMag?.bz_gsm ?? "--";
+  const fluxVal = swFlux?.Flux ?? swFlux?.flux ?? "--";
   const cur = wx?.current || {}, dy = wx?.daily || {}, wc = cur.weather_code ?? 0, wi = WMO[wc] || { i: "\u2753", d: "Unknown" };
 
   const cardStyle = { background: `linear-gradient(135deg,${B.surface},${B.surfaceHi})`, border: `2px solid ${B.border}`, borderTopColor: B.bvL, borderLeftColor: B.bvL, borderBottomColor: B.bvD, borderRightColor: B.bvD, borderRadius: 0, padding: 16 };
@@ -233,14 +234,11 @@ export function CommandCentre() {
             <h2 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: B.text }}>Kp Index</h2>
             <span style={{ fontSize: 10, color: B.textDim, marginLeft: "auto" }}>24h</span>
           </div>
-          {(!sw || kp.length === 0) ? <div style={{ color: B.textMid, fontSize: 12 }}>Loading...</div> : (
+          {sErr || (sw && kp.length === 0) ? <div style={{ color: "#ef4444", fontSize: 12 }}>Unable to load</div>
+            : !sw ? <div style={{ color: B.textMid, fontSize: 12 }}>Loading...</div> : (
             <div>
               <div style={{ display: "flex", gap: 2 }}>
-                {kp.map((r, i) => {
-                  if (i === 0 || !Array.isArray(r)) return null;
-                  const v = parseFloat(r[1]) || 0;
-                  return <KpCell key={r[0] || i} val={v} time={r[0]?.substring(11, 16) || ""} />;
-                })}
+                {kp.map((r, i) => <KpCell key={r.time || i} val={r.kp} time={r.time.substring(11, 16)} />)}
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
                 <div style={{ fontFamily: B.font, fontSize: 10, color: B.textDim }}>Kp 5+ degrades GNSS {"\u00B7"} Kp 7+ disrupts RTK</div>
@@ -309,9 +307,9 @@ export function CommandCentre() {
             : !sw ? <div style={{ color: B.textMid, fontSize: 12 }}>Loading...</div>
             : (
               <div style={{ display: "flex", gap: 24, justifyContent: "center" }}>
-                <GaugeRing level={`G${gS}`} label="Geomag" />
-                <GaugeRing level={`S${sS}`} label="Solar Rad" />
-                <GaugeRing level={`R${rS}`} label="Radio" />
+                <GaugeRing level={scaleLabel(scNow, "G")} label="Geomag" />
+                <GaugeRing level={scaleLabel(scNow, "S")} label="Solar Rad" />
+                <GaugeRing level={scaleLabel(scNow, "R")} label="Radio" />
               </div>
             )}
         </div>
@@ -335,7 +333,7 @@ export function CommandCentre() {
             <h2 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: B.text }}>Magnetic Declination</h2>
           </div>
           {(() => {
-            const m = calcMagDec(lat, lon), da = Math.abs(m.declination), dd = Math.floor(da), dm = Math.round((da - dd) * 60);
+            const m = calcMagDec(lat, lon), { d: dd, m: dm } = degMin(m.declination);
             return (
               <div style={{ textAlign: "center" }}>
                 <div style={{ fontSize: 26, fontWeight: 800, color: "#f59e0b", fontFamily: B.font }}>{dd}{"\u00B0"} {dm}{"\u2032"} {m.declination > 0 ? "E" : "W"}</div>
@@ -356,29 +354,23 @@ export function CommandCentre() {
 
       {/* ═══ GNSS Conditions Summary ═══ */}
       {(() => {
-        // NOAA planetary-k-index.json is array-of-arrays: [time, Kp, ...] with a header row
-        const lastKpRow = kp.length > 1 ? kp[kp.length - 1] : null;
-        const latestKp = Array.isArray(lastKpRow) ? parseFloat(lastKpRow[1]) || 0 : 0;
-        const gScale = parseInt(gS) || 0;
-        const isStorm = wc >= 95; // thunderstorm codes
-        const isRain = wc >= 51 && wc < 95;
-        const noGo = latestKp > 5 || gScale >= 3 || isStorm;
-        const caution = !noGo && (latestKp >= 4 || gScale >= 2 || isRain);
-        const status = noGo ? "NO-GO" : caution ? "CAUTION" : "GO";
-        const color = noGo ? "#ef4444" : caution ? "#f59e0b" : "#22c55e";
-        const reasons = [];
-        if (latestKp > 5) reasons.push(`Kp ${latestKp} (storm)`);
-        else if (latestKp >= 4) reasons.push(`Kp ${latestKp} (elevated)`);
-        if (gScale >= 3) reasons.push(`G${gScale} geomagnetic storm`);
-        else if (gScale >= 2) reasons.push(`G${gScale} moderate`);
-        if (isStorm) reasons.push("Thunderstorm");
-        else if (isRain) reasons.push("Precipitation");
-        if (reasons.length === 0) reasons.push("Conditions nominal");
+        if ((!sw && !sErr) || (!wx && !wErr)) return null; // still loading, nothing to judge yet
+        const { status, reasons } = gnssConditions({
+          kp: sErr ? null : kp[kp.length - 1]?.kp ?? null,
+          gScale: sErr ? null : scaleLevel(scNow, "G"),
+          weatherCode: wErr ? null : cur.weather_code ?? null,
+        });
+        const { color, icon } = {
+          "GO": { color: "#22c55e", icon: "\u2705" },
+          "CAUTION": { color: "#f59e0b", icon: "\u26A0\uFE0F" },
+          "NO-GO": { color: "#ef4444", icon: "\u26D4" },
+          "NO DATA": { color: "#94a3b8", icon: "\u2753" },
+        }[status];
         return (
           <div style={{ ...cardStyle, marginBottom: 12, borderLeft: `3px solid ${color}` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ width: 42, height: 42, borderRadius: "50%", background: `${color}22`, border: `2px solid ${color}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>
-                {noGo ? "\u26D4" : caution ? "\u26A0\uFE0F" : "\u2705"}
+                {icon}
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color, fontFamily: B.font, letterSpacing: ".08em" }}>GNSS FIELD CONDITIONS: {status}</div>

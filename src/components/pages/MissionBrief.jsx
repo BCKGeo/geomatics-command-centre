@@ -20,7 +20,7 @@ export function MissionBrief() {
     { label: "Geodesy", desc: "NRCan CSRS-PPP, datum references, RTK network providers, observation time guide, GNSS constellation status." },
     { label: "GIS", desc: "CRS reference (13 projections), UTM zone map, GDAL quick ref, spatial analysis operations, format guides." },
     { label: "Remote Sensing", desc: "Overlap guides, spectral indices, accuracy specs, processing software comparison, LAS classification, point cloud formats." },
-    { label: "Jurisdictions", desc: "Provincial intel for all 13 jurisdictions plus federal, and an interactive municipal map with 40 Canadian cities." },
+    { label: "Jurisdictions", desc: "Provincial intel for all 13 jurisdictions plus federal, and an interactive map of more than 2,800 Canadian municipalities." },
     { label: "Survey Tools", desc: "12 calculators: coordinates, inverse, forward, scale, area, intersections, curves, photo scale, mag dec, units, traverse closure, levelling." },
     { label: "Codex", desc: `${TERM_COUNT} domain-specific terms across ${DISCIPLINE_COUNT} disciplines.` },
     { label: "Career", desc: "CPD hour log kept in your browser, certification pathways (AScT, BCLS, CLS, RPAS Advanced) cited to the certifying bodies, primary reading list, and the geomatics news wire." },
@@ -83,7 +83,7 @@ export function MissionBrief() {
             { n: "WMM2025", u: "https://www.ncei.noaa.gov/products/world-magnetic-model", d: "World Magnetic Model (2025 to 2030 validity)" },
             { n: "BigDataCloud", u: "https://www.bigdatacloud.com/", d: "Reverse geocoding (browser-side only)" },
             { n: "Canada.ca News API", u: "https://www.canada.ca/en/news.html", d: "Transport Canada and NRCan releases (bundled at build time)" },
-            { n: "BC Gov News", u: "https://news.gov.bc.ca/ministries/water-land-and-resource-stewardship", d: "Water, Land and Resource Stewardship releases" },
+            { n: "BC Gov News", u: "https://news.gov.bc.ca/ministries/water-land-and-natural-resource-operations", d: "Water, Land and Natural Resource Operations releases" },
             { n: "LTSA, ACLS, ASTTBC, GoGeomatics", u: "https://ltsa.ca/", d: "Professional body and trade press RSS feeds" },
           ].map(l => (
             <a key={l.u} href={l.u} target="_blank" rel="noopener noreferrer" className="lnk"
