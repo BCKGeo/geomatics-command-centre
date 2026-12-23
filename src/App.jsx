@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, NavLink, Link, useLocation as useRouterLo
 import { ThemeProvider, useTheme } from "./context/ThemeContext.jsx";
 import { LocationProvider, useLocation } from "./context/LocationContext.jsx";
 import { NAV } from "./data/nav.js";
+import { LoadErrorBoundary } from "./components/ui/LoadErrorBoundary.jsx";
 
 // Pages: lazy-loaded so each tab is its own chunk
 const CommandCentre = lazy(() => import("./components/pages/CommandCentre.jsx").then(m => ({ default: m.CommandCentre })));
@@ -259,9 +260,11 @@ function Layout() {
 
       <div className="scanlines" />
       {lookupOpen && (
-        <Suspense fallback={null}>
-          <Lookup onClose={() => setLookupOpen(false)} />
-        </Suspense>
+        <LoadErrorBoundary B={B}>
+          <Suspense fallback={null}>
+            <Lookup onClose={() => setLookupOpen(false)} />
+          </Suspense>
+        </LoadErrorBoundary>
       )}
       <div style={{ height: 3, background: `linear-gradient(90deg,${B.pri},${B.priBr},${B.acc})` }} />
 
@@ -328,6 +331,8 @@ function Layout() {
 
       {/* Main Content */}
       <div style={{ padding: "clamp(10px, 2.5vw, 14px) clamp(10px, 3vw, 20px)", maxWidth: 1600, margin: "0 auto" }}>
+        {/* Keyed by path so moving to another page clears a failed one */}
+        <LoadErrorBoundary key={routerLocation.pathname} B={B}>
         <Suspense fallback={<div style={{ padding: 40, textAlign: "center", color: B.textDim, fontFamily: B.font, fontSize: 12, letterSpacing: 2 }}>LOADING...</div>}>
         <Routes>
           <Route path="/" element={<CommandCentre />} />
@@ -344,6 +349,7 @@ function Layout() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
+        </LoadErrorBoundary>
       </div>
 
       {/* Footer */}

@@ -13,6 +13,10 @@ export default defineConfig({
     },
   },
   build: {
+    // Under /assets/ so the public/_headers rule and public/assets/404.html
+    // both apply. The v2 folder gave every file a new URL, because browsers
+    // could hold index.html cached for a year under the old ones.
+    assetsDir: 'assets/v2',
     // maplibre-gl's WebGL engine is an irreducible ~1 MB; it's already isolated
     // into vendor-maplibre and loaded only where the map renders, so raise the
     // warning limit to silence the noise while still flagging a real regression
