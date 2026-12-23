@@ -5,8 +5,9 @@ export function GaugeRing({ level, label }) {
   const levelNum = parseInt(level?.replace(/\D/g, "")) || 0;
   const colors = ["#22c55e", "#84cc16", "#eab308", "#f97316", "#ef4444", "#dc2626"];
   const fills = [60, 120, 180, 240, 300, 340];
-  const color = colors[levelNum] || "#22c55e";
-  const fill = fills[levelNum] || 0;
+  const unknown = level?.endsWith("--"); // NOAA gave no level
+  const color = unknown ? B.textDim : colors[levelNum] || "#22c55e";
+  const fill = unknown ? 0 : fills[levelNum] || 0;
   const isExtreme = levelNum === 5;
   return (
     <div style={{ textAlign: "center" }}>

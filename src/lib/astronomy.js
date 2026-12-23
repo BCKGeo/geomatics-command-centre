@@ -98,6 +98,13 @@ export function calcMagDec(lat, lon, altKm=0, date=new Date()) {
   return {declination:Math.atan2(Y,X)/DEG, inclination:Math.atan2(Z,Math.sqrt(X*X+Y*Y))/DEG, totalField:Math.sqrt(X*X+Y*Y+Z*Z)};
 }
 
+// Whole degrees and minutes of an angle's magnitude. A rounded-up 60' carries
+// into the degree, so 9.995 is 10 deg 0', never 9 deg 60'.
+export function degMin(deg) {
+  const t=Math.round(Math.abs(deg)*60);
+  return {d:Math.floor(t/60), m:t%60};
+}
+
 export function xrayClass(flux) {
   if (!flux || flux <= 0) return { cls: "--", color: "#4a5a80" };
   // Thresholds sit at 9.95 (not 10) of the class below so a mantissa that

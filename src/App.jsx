@@ -163,6 +163,16 @@ function ClockStrip({ B, insetStyle }) {
   );
 }
 
+function NotFound() {
+  const { B } = useTheme();
+  return (
+    <div style={{ padding: 40, textAlign: "center", fontFamily: B.font }}>
+      <h2 style={{ margin: "0 0 8px", fontSize: 16, color: B.text }}>Page not found</h2>
+      <Link to="/" style={{ fontSize: 12, color: B.pri }}>Back to the Command Centre</Link>
+    </div>
+  );
+}
+
 function Layout() {
   const { theme, B, toggleTheme } = useTheme();
   const routerLocation = useRouterLocation();
@@ -331,6 +341,7 @@ function Layout() {
           <Route path="/career" element={<Career />} />
           <Route path="/mission-brief" element={<MissionBrief />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
       </div>
