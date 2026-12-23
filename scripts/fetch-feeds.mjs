@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Pre-fetch geomatics news feeds at build time (Transport Canada, NRCan,
-// BC Gov News WLRS, LTSA, ACLS, ASTTBC, GoGeomatics) into public/feeds.json,
+// BC Gov News WLNRO, LTSA, ACLS, ASTTBC, GoGeomatics) into public/feeds.json,
 // which the Mission Brief page reads directly. The sources send no CORS
 // headers, so the browser cannot fetch them itself.
 //
